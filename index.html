@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#e4dcff">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-:root{--bg:linear-gradient(160deg,#ffe3f1 0%,#e4dcff 50%,#d2f0ff 100%);--card:rgba(255,255,255,.78);--surf:#fff;--edge:#e5d9f5;--tilebg:#f5f2ff;--chip:#e9e4f7;--why:#fff8d8;--ink:#3b2f63;--soft:#fff;--accent:#ff6b9d;--accent2:#ffb36b;--good:#3fc77a;--bad:#ff5c7a}
+:root{--bg:linear-gradient(160deg,#ffe3f1 0%,#e4dcff 50%,#d2f0ff 100%);--card:rgba(255,255,255,.78);--surf:#fff;--edge:var(--edge);--tilebg:#f5f2ff;--chip:#e9e4f7;--why:#fff8d8;--ink:#3b2f63;--soft:#fff;--accent:#ff6b9d;--accent2:#ffb36b;--good:#3fc77a;--bad:#ff5c7a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
 body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;color:var(--ink);
@@ -69,7 +69,7 @@ h2{margin:0 0 6px;font-size:28px;text-align:center}
 .row{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:56px;border:0;background:var(--surf);border-radius:18px;padding:12px 16px;margin-top:10px;font:inherit;font-size:19px;font-weight:700;color:var(--ink);box-shadow:0 4px 0 var(--edge);cursor:pointer}
 .row b{min-width:60px;text-align:center;border-radius:12px;padding:4px 10px;background:var(--chip)}
 .row.on b{background:var(--good);color:#fff}
-.why{margin-top:12px;background:var(--why);border-radius:16px;padding:12px 14px;font-weight:600;font-size:17px;line-height:1.35}
+.why{margin-top:12px;background:var(--surf)8d8;border-radius:16px;padding:12px 14px;font-weight:600;font-size:17px;line-height:1.35}
 button{touch-action:manipulation}
 @media (max-width:360px){.pill{padding:6px 10px;font-size:15px}.btn{font-size:19px}.seq{gap:6px}}
 @media (max-height:520px) and (orientation:landscape){.card{max-width:760px;padding:12px}.opts{grid-template-columns:repeat(4,1fr)}.opt{aspect-ratio:1}.tile{width:48px}.hero{display:none}.sub{margin:4px 0 8px}.btn{padding:12px;font-size:18px}.q{margin:2px 0 8px}.bar{margin:8px 0}.overlay .card{max-height:96vh;overflow:auto}}
@@ -436,8 +436,8 @@ function apply(s){   /* every field is checked; anything invalid falls back to a
   d.diff=DIFFS.includes(s.diff)?s.diff:"medium";
   if(Array.isArray(s.stars))d.stars=d.stars.map((_,i)=>num(s.stars[i],0,3));
   else for(let i=0;i<Math.min(d.level,TOTAL);i++)d.stars[i]=1;
-  const hi=d.stars.reduce((m,x,i)=>x?i:m,0);
-  d.unlocked=Math.max(num(s.unlocked,0,TOTAL-1),Math.min(d.level,TOTAL-1),hi);
+  const hi=d.stars.reduce((m,x,i)=>x?i:m,-1);   /* a solved level always unlocks the next one */
+  d.unlocked=Math.max(num(s.unlocked,0,TOTAL-1),Math.min(d.level,TOTAL-1),hi>=0?Math.min(hi+1,TOTAL-1):0,d.solved?Math.min(d.level+1,TOTAL-1):0);
   ACH.forEach(a=>{if(s.ach&&s.ach[a[0]])d.ach[a[0]]=1;});
   const o=s.stats&&typeof s.stats==="object"?s.stats:{};for(const k in d.stats)d.stats[k]=num(o[k],0);
   d.hints=s.hints===undefined?5:num(s.hints,5,9);
@@ -491,7 +491,7 @@ const $=id=>document.getElementById(id);
 function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("active",s.id===id));window.scrollTo(0,0);}
 function refreshHome(){
   const started=inProgress()||st.finished;
-  $("startBtn").textContent=st.finished?"Play Again":(started?"Continue (Level "+(st.level+1)+")":"Start Game");
+  $("startBtn").textContent=st.finished?"Play Again":(started?"Continue (Level "+Math.min(st.level+(st.solved?2:1),TOTAL)+")":"Start Game");
   $("newBtn").classList.toggle("hide",!started||st.finished);
   $("hLv").textContent="Lv "+playerLevel();$("hStars").textContent="⭐ "+totalStars()+"/"+TOTAL*3;
   document.querySelectorAll("#diff button").forEach(b=>b.classList.toggle("on",b.dataset.d===st.diff));
@@ -508,7 +508,7 @@ function openMap(){
     let sum=0;const nodes=[];
     for(let i=s0;i<s0+5;i++){
       const lock=i>st.unlocked,s=st.stars[i];sum+=s;
-      nodes.push(`<button class="node ${lock?"lock":s?"done":""}${i===st.level?" cur":""}" data-i="${i}" ${lock?"disabled":""} aria-label="Level ${i+1}, ${lock?"locked":s+" stars"}"><b>${lock?"🔒":i+1}</b><span>${"★".repeat(s)+"☆".repeat(3-s)}</span></button>`);
+      nodes.push(`<button class="node ${lock?"lock":s?"done":""}${i===st.level+(st.solved?1:0)?" cur":""}" data-i="${i}" ${lock?"disabled":""} aria-label="Level ${i+1}, ${lock?"locked":s+" stars"}"><b>${lock?"🔒":i+1}</b><span>${"★".repeat(s)+"☆".repeat(3-s)}</span></button>`);
     }
     return `<h3>Chapter ${ci+1}: ${name} <small>⭐ ${sum}/15</small></h3><div class="nodes">${nodes.join("")}</div>`;
   }).join("");
@@ -596,6 +596,7 @@ function startPuzzle(kind,i,puz,seed,state,why){
   show("game");
 }
 function loadLevel(i,keep){
+  if(typeof i==="number"&&st.solved&&!st.finished&&i===st.level+1)advanceRun();   /* next level opened from the map: carry the run forward */
   if(typeof i!=="number")i=Math.min(st.level,TOTAL-1);
   const L=LEVELS[i];let state,kind;
   if(i===st.level){state=st;kind="run";}
@@ -629,6 +630,7 @@ function pick(btn){
       st.hints=Math.min(9,st.hints+2);ps.gained=2;d.score=[0,50,100,150][solveStars()];d.stars=solveStars();   /* daily score: 150 / 100 / 50 by stars */
     }
     if(st.diff==="hard"&&k!=="daily")S.hard++;
+    if(k!=="daily")st.unlocked=Math.max(st.unlocked,Math.min(cur.i+1,TOTAL-1));   /* completing a level unlocks the next one right now */
     ps.solved=true;const na=checkAch();save(true);
     sfx("ok");sfx(k==="daily"?"daily":"level",.45);if(na)sfx("ach",1.3);   /* answer sound, then level/daily jingle, then achievement sparkle */
     renderSolved(true);
@@ -647,9 +649,14 @@ function next(){
   if(!ps.solved)return;
   if(cur.kind==="replay"){st.rp=null;openMap();save();return;}
   if(cur.kind==="daily"){goHome();return;}
+  if(advanceRun())loadLevel();else showResult();
+}
+/* moves the run on to the next level (false = all 20 done). Used by Next, Continue and the Level Map. */
+function advanceRun(){
   st.level++;st.unlocked=Math.max(st.unlocked,Math.min(st.level,TOTAL-1));
   st.tries=0;st.wrong=[];st.solved=false;st.gained=0;st.cnt=false;st.hint=0;
-  if(st.level>=TOTAL){st.finished=true;st.mode="";save(true);showResult();}else{save(true);loadLevel();}
+  if(st.level>=TOTAL){st.finished=true;st.mode="";save(true);return false;}
+  save(true);return true;
 }
 function showResult(){
   const stars=st.first>=17?3:st.first>=12?2:1;
@@ -673,7 +680,12 @@ function ask(t,m,yes,cb){
 function goHome(){resume();st.mode="";save();refreshHome();show("home");}
 
 /* ---------- buttons ---------- */
-$("startBtn").onclick=()=>{if(st.finished)newGame();else loadLevel();};
+function startOrContinue(){
+  if(st.finished){newGame();return;}
+  if(st.solved&&!advanceRun()){showResult();return;}   /* level was solved but Next was never pressed */
+  loadLevel();
+}
+$("startBtn").onclick=startOrContinue;
 $("newBtn").onclick=()=>ask("Start over?","Your current run (level, score, streak) restarts. Stars, unlocked levels and achievements are kept.","Yes, start over",newGame);
 $("diff").onclick=e=>{const b=e.target.closest("button");if(!b||b.dataset.d===st.diff)return;
   st.diff=b.dataset.d;st.wrong=[];if(st.rp)st.rp.wrong=[];save();refreshHome();};   /* options change, so saved wrong picks are dropped; mistakes still count */
