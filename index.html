@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pattern Pop</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#e4dcff">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:linear-gradient(160deg,#ffe3f1 0%,#e4dcff 50%,#d2f0ff 100%);--card:rgba(255,255,255,.78);--surf:#fff;--edge:#e5d9f5;--tilebg:#f5f2ff;--chip:#e9e4f7;--why:#fff8d8;--ink:#3b2f63;--soft:#fff;--accent:#ff6b9d;--accent2:#ffb36b;--good:#3fc77a;--bad:#ff5c7a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;color:var(--ink);
+background:var(--bg);background-attachment:fixed;overflow-x:hidden}
+.screen{display:none;min-height:100vh;min-height:100dvh;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));
+align-items:center;justify-content:center;flex-direction:column}
+.screen.active{display:flex;animation:fade .4s ease}
+@keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.card{width:100%;max-width:480px;background:var(--card);border-radius:28px;padding:22px 18px;
+box-shadow:0 12px 40px rgba(120,90,200,.2);backdrop-filter:blur(6px)}
+h1{font-size:clamp(40px,12vw,64px);margin:0;line-height:1;text-align:center;
+background:linear-gradient(90deg,#ff6b9d,#ffb36b,#6bc5ff,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{text-align:center;margin:10px 0 22px;font-size:18px;opacity:.8}
+.btn{display:block;width:100%;border:0;border-radius:20px;padding:18px;font:inherit;font-size:22px;font-weight:800;color:#fff;
+background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 6px 0 #d9507f,0 10px 20px rgba(255,107,157,.35);
+cursor:pointer;transition:transform .12s,box-shadow .12s;margin-top:14px}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #d9507f}
+.btn.alt{background:linear-gradient(135deg,#8b7bff,#6bc5ff);box-shadow:0 6px 0 #5f55c9,0 10px 20px rgba(107,120,255,.3)}
+.btn.small{font-size:16px;padding:12px;margin-top:10px}
+.btn.ghost{background:var(--surf);color:var(--ink);box-shadow:0 4px 0 var(--edge)}
+.hero{display:flex;justify-content:center;gap:10px;margin-bottom:18px}
+.hero svg{width:clamp(50px,16vw,72px);height:auto;animation:bob 2s ease-in-out infinite}
+.hero svg:nth-child(2){animation-delay:.2s}.hero svg:nth-child(3){animation-delay:.4s}.hero svg:nth-child(4){animation-delay:.6s}
+@keyframes bob{50%{transform:translateY(-12px) rotate(6deg)}}
+.stat{text-align:center;font-weight:700;margin-top:12px;opacity:.8}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:800;font-size:18px}
+.pill{background:var(--surf);border-radius:999px;padding:8px 14px;box-shadow:0 3px 0 var(--edge)}
+.icon{border:0;background:var(--surf);border-radius:50%;width:48px;height:48px;font-size:20px;cursor:pointer;box-shadow:0 3px 0 var(--edge)}
+.bar{height:12px;background:var(--surf);border-radius:99px;margin:14px 0;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff6b9d,#ffb36b);border-radius:99px;transition:width .5s}
+.q{text-align:center;font-weight:800;font-size:20px;margin:6px 0 12px}
+.seq{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;background:var(--surf);border-radius:22px;padding:14px 8px;margin-bottom:16px}
+.tile{width:clamp(50px,17vw,68px);aspect-ratio:1;border-radius:16px;background:var(--tilebg);display:flex;align-items:center;justify-content:center}
+.tile svg{width:100%;height:100%}
+.tile.q{border:3px dashed #a78bfa;font-size:30px;font-weight:900;color:#a78bfa;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.tile.pop{animation:pop .5s}
+@keyframes pop{0%{transform:scale(.3)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.opt{aspect-ratio:1.3;border:0;border-radius:24px;background:var(--surf);cursor:pointer;padding:8px;
+box-shadow:0 6px 0 var(--edge);transition:transform .12s;animation:pop .45s backwards}
+.opt:nth-child(2){animation-delay:.07s}.opt:nth-child(3){animation-delay:.14s}.opt:nth-child(4){animation-delay:.21s}
+.opt:active{transform:scale(.95)}
+.opt svg{width:100%;height:100%}
+.opt.ok{background:#d8f8e6;box-shadow:0 6px 0 #3fc77a}
+.opt.no{background:#ffe0e6;box-shadow:0 6px 0 #ff5c7a;animation:shake .4s;opacity:.6}
+@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.fb{min-height:34px;text-align:center;font-weight:800;font-size:20px;margin-top:14px}
+.fb.good{color:#1e9e5a}.fb.bad{color:var(--bad)}
+.hide{display:none!important}
+.stars{font-size:48px;text-align:center;letter-spacing:6px}
+.big{font-size:44px;font-weight:900;text-align:center;margin:6px 0}
+.conf{position:fixed;width:10px;height:14px;border-radius:3px;pointer-events:none;z-index:9;animation:fly .9s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(540deg);opacity:0}}
+.overlay{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(70,50,120,.45);backdrop-filter:blur(5px);animation:fade .25s}
+.overlay .card{max-width:380px}
+h2{margin:0 0 6px;font-size:28px;text-align:center}
+.row{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:56px;border:0;background:var(--surf);border-radius:18px;padding:12px 16px;margin-top:10px;font:inherit;font-size:19px;font-weight:700;color:var(--ink);box-shadow:0 4px 0 var(--edge);cursor:pointer}
+.row b{min-width:60px;text-align:center;border-radius:12px;padding:4px 10px;background:var(--chip)}
+.row.on b{background:var(--good);color:#fff}
+.why{margin-top:12px;background:var(--why);border-radius:16px;padding:12px 14px;font-weight:600;font-size:17px;line-height:1.35}
+button{touch-action:manipulation}
+@media (max-width:360px){.pill{padding:6px 10px;font-size:15px}.btn{font-size:19px}.seq{gap:6px}}
+@media (max-height:520px) and (orientation:landscape){.card{max-width:760px;padding:12px}.opts{grid-template-columns:repeat(4,1fr)}.opt{aspect-ratio:1}.tile{width:48px}.hero{display:none}.sub{margin:4px 0 8px}.btn{padding:12px;font-size:18px}.q{margin:2px 0 8px}.bar{margin:8px 0}.overlay .card{max-height:96vh;overflow:auto}}
+body.calm *,body.calm *::before{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#home{position:relative;overflow:hidden}#home .card{position:relative;z-index:1}
+#deco{position:absolute;inset:0;pointer-events:none}#deco svg{position:absolute;width:56px;opacity:.28;animation:bob 4s ease-in-out infinite}
+.chips{display:flex;justify-content:center;gap:10px;margin-bottom:6px}
+.seg{display:flex;gap:6px;margin-top:14px;background:var(--surf);border-radius:18px;padding:5px}
+.seg button{flex:1;border:0;border-radius:14px;padding:10px 4px;font:inherit;font-weight:800;font-size:16px;color:var(--ink);background:none;cursor:pointer;min-height:44px}
+.seg button.on{background:linear-gradient(135deg,#8b7bff,#6bc5ff);color:#fff}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.tilebtn{position:relative;border:0;border-radius:20px;background:var(--surf);padding:12px 4px;font:inherit;font-size:26px;cursor:pointer;box-shadow:0 4px 0 var(--edge);color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:2px;min-height:76px}
+.tilebtn span{font-size:14px;font-weight:800}.tilebtn i{font-size:11px;font-style:normal;background:#ffe9a8;border-radius:8px;padding:1px 6px}
+.tilebtn:disabled{opacity:.55;cursor:default}.tilebtn:active:not(:disabled){transform:translateY(3px)}
+.homebar{display:flex;gap:10px;align-items:stretch}.homebar>*{flex:1;margin-top:10px}.homebar .btn{margin-top:10px}
+.card h3{margin:16px 0 8px;font-size:18px}.card h3 small{opacity:.7;font-weight:700}
+.nodes{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.node{border:0;border-radius:16px;background:var(--surf);padding:8px 0;font:inherit;color:var(--ink);cursor:pointer;box-shadow:0 4px 0 var(--edge);min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.node b{font-size:20px}.node span{font-size:11px;color:#f5a623;letter-spacing:1px}
+.node.done{background:#e3f8ec;box-shadow:0 4px 0 #9fe0bb}.node.cur{outline:3px solid #a78bfa}.node.lock{opacity:.5;cursor:default}
+.back{flex:none}.top h2{margin:0;font-size:22px}
+.arow,.srow{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--surf);border-radius:16px;padding:12px 14px;margin-top:8px;font-weight:700}
+.arow small{display:block;font-weight:600;opacity:.7}.arow.off{opacity:.55}.arow>span:first-child{font-size:26px}.arow div{flex:1}
+.toast{position:fixed;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);z-index:40;background:#3b2f63;color:#fff;font-weight:800;border-radius:999px;padding:12px 20px;box-shadow:0 8px 24px rgba(0,0,0,.25);animation:fade .3s;max-width:92vw;text-align:center}
+body[data-theme=classic]{--bg:linear-gradient(160deg,#e8f1ff,#f7fbff);--card:rgba(255,255,255,.9);--edge:#c9d8f0;--tilebg:#eef4ff;--chip:#dde8fa;--ink:#1f3558;--accent:#3b82f6;--accent2:#22b8cf}
+body[data-theme=nature]{--bg:linear-gradient(160deg,#e3f6d8,#d6efe4 55%,#f5efd0);--card:rgba(255,255,255,.8);--edge:#cfe3c4;--tilebg:#f1f8ea;--chip:#dcecd2;--ink:#2d4a2b;--accent:#4caf50;--accent2:#c0a62a}
+body[data-theme=dark]{--bg:linear-gradient(160deg,#1b1735,#241f45 60%,#14213d);--card:rgba(40,34,78,.85);--surf:#312b5c;--edge:#1a1636;--tilebg:#3a3470;--chip:#443d80;--why:#4a4220;--ink:#efeaff}
+body[data-theme=neon]{--bg:linear-gradient(160deg,#0a0a1a,#150a2e 60%,#021a2b);--card:rgba(20,16,44,.88);--surf:#1c1640;--edge:#08061a;--tilebg:#261e55;--chip:#33297a;--why:#3a2f10;--ink:#e8fff8;--accent:#ff2fd0;--accent2:#7a5cff}
+#hintBox{margin-top:10px;line-height:1.4}
+.btn:disabled{opacity:.55;cursor:default}
+.homebar .row{flex:0 0 auto;padding:8px 10px;font-size:16px;gap:6px}.homebar .row b{min-width:0;padding:2px 6px;font-size:13px}
+.dcard{display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:20px;padding:12px 14px;margin-top:14px;background:linear-gradient(135deg,#ffe9a8,#ffd0e6);color:#3b2f63;font:inherit;text-align:left;cursor:pointer;min-height:64px;box-shadow:0 5px 0 var(--edge)}
+.dcard b{display:block;font-size:18px}.dcard small{font-weight:700;opacity:.8}.dcard .di{font-size:30px}.dcard .go{margin-left:auto;font-weight:900;font-size:18px}.dcard:active{transform:translateY(3px)}
+</style>
+</head>
+<body>
+
+<section id="home" class="screen active"><div id="deco"></div><div class="card">
+  <div class="hero" id="hero"></div>
+  <h1>Pattern Pop</h1>
+  <p class="sub" style="margin-bottom:12px">Spot the missing piece!</p>
+  <div class="chips"><span class="pill" id="hLv">Lv 1</span><span class="pill" id="hStars">⭐ 0</span></div>
+  <button class="btn" id="startBtn">Start Game</button>
+  <button class="btn alt small hide" id="newBtn">New Game</button>
+  <div class="seg" id="diff" role="group" aria-label="Difficulty"><button data-d="easy">Easy</button><button data-d="medium">Medium</button><button data-d="hard">Hard</button></div>
+  <button class="dcard" id="dailyCard"><span class="di">📅</span><div><b>Daily Challenge</b><small id="dSub"></small></div><span class="go" id="dGo">Play</span></button>
+  <div class="grid3">
+    <button class="tilebtn" id="goMap">🗺<span>Levels</span></button>
+    <button class="tilebtn" id="goAch">🏆<span>Awards</span></button>
+    <button class="tilebtn" id="goStats">📊<span>Stats</span></button>
+    <button class="tilebtn" id="goDaily">📅<span>Daily</span><i id="dBadge">New!</i></button>
+    <button class="tilebtn" id="goThemes">🎨<span>Themes</span></button>
+    <button class="tilebtn" disabled>🛍<span>Shop</span><i>Soon</i></button>
+  </div>
+  <div class="homebar"><button class="btn ghost small" id="setBtn">⚙️ Settings</button><button class="row" data-k="music" style="min-height:0" aria-label="Music"><span>🎵</span><b></b></button><button class="row" data-k="sfx" style="min-height:0" aria-label="Sound effects"><span>🔊</span><b></b></button></div>
+  <div class="stat" id="homeStat"></div>
+</div></section>
+
+<section id="map" class="screen"><div class="card"><div class="top"><button class="icon back" aria-label="Back">←</button><h2>Level Map</h2><span class="pill" id="mapTop"></span></div><div id="mapBody"></div></div></section>
+<section id="awards" class="screen"><div class="card"><div class="top"><button class="icon back" aria-label="Back">←</button><h2>Achievements</h2><span class="pill" id="awTop"></span></div><div id="awBody"></div></div></section>
+<section id="stats" class="screen"><div class="card"><div class="top"><button class="icon back" aria-label="Back">←</button><h2>Statistics</h2><span></span></div><div id="stBody"></div></div></section>
+<section id="themes" class="screen"><div class="card"><div class="top"><button class="icon back" aria-label="Back">←</button><h2>Themes</h2><span></span></div><div id="thBody"></div></div></section>
+<div id="toast" class="toast hide" role="status"></div>
+
+<section id="game" class="screen"><div class="card">
+  <div class="top">
+    <button class="icon" id="homeBtn" title="Home">🏠</button>
+    <span class="pill" id="lvl">Level 1/20</span>
+    <span class="pill" id="score">⭐ 0</span>
+    <button class="icon" id="pauseBtn" title="Pause">⏸</button>
+  </div>
+  <div class="bar"><i id="prog"></i></div>
+  <div class="q">What comes in the ? spot</div>
+  <div class="seq" id="seq"></div>
+  <div class="opts" id="opts"></div>
+  <button class="btn ghost small" id="hintBtn">💡 Hint</button>
+  <div class="why hide" id="hintBox" aria-live="polite"></div>
+  <div class="fb" id="fb" aria-live="polite"></div>
+  <div class="why hide" id="why"></div>
+  <button class="btn hide" id="nextBtn">Next ▶</button>
+</div></section>
+
+<section id="result" class="screen"><div class="card">
+  <h1 style="font-size:clamp(34px,10vw,52px)">You did it!</h1>
+  <div class="stars" id="stars"></div>
+  <div class="big" id="finalScore"></div>
+  <p class="sub" id="finalMsg"></p>
+  <button class="btn" id="againBtn">Play Again</button>
+  <button class="btn alt small" id="homeBtn2">Home</button>
+</div></section>
+
+<section id="settings" class="screen"><div class="card">
+  <h2>⚙️ Settings</h2>
+  <button class="row" data-k="music"><span>🎵 Music</span><b></b></button>
+  <button class="row" data-k="sfx"><span>🔊 Sound effects</span><b></b></button>
+  <button class="row" data-k="vibrate"><span>📳 Vibration</span><b></b></button>
+  <button class="row" data-k="calm"><span>🌙 Calm mode (less motion)</span><b></b></button>
+  <button class="btn alt small hide" id="instBtn">📲 Install app</button>
+  <div class="stat" id="offStat" style="font-size:14px">Offline mode needs https:// or localhost (see instructions).</div>
+  <button class="btn ghost small" id="resetAll">🗑 Erase all progress</button>
+  <button class="btn" id="setBack">Back</button>
+</div></section>
+
+<div id="pauseOv" class="overlay hide"><div class="card" style="text-align:center">
+  <h2 id="pauseT">Paused</h2>
+  <p class="sub" style="margin:4px 0 14px">Your progress is saved.</p>
+  <button class="btn" id="resumeBtn">▶ Resume</button>
+  <button class="row" data-k="music"><span>🎵 Music</span><b></b></button>
+  <button class="row" data-k="sfx"><span>🔊 Sound effects</span><b></b></button>
+  <button class="btn alt small" id="pMap">🗺 Level Map</button>
+  <button class="btn alt small" id="pSet">⚙️ Settings</button>
+  <button class="btn ghost small" id="pRestart">🔄 Restart game</button>
+  <button class="btn ghost small" id="pHome">🏠 Home</button>
+</div></div>
+
+<div id="modal" class="overlay hide" style="z-index:30"><div class="card" style="text-align:center">
+  <h2 id="mT"></h2>
+  <p class="sub" id="mM" style="margin:6px 0 10px"></p>
+  <button class="btn alt" id="mNo">Keep playing</button>
+  <button class="btn ghost small" id="mYes">Yes</button>
+</div></div>
+
+<script>
+/* ============ EDIT HERE: the 20 levels ============
+ Each tile is 3 characters:  SHAPE + COLOUR + COUNT
+ Shapes : C circle, S square, T triangle, D diamond, K star
+ Colours: r red, b blue, g green, y yellow, p purple, o orange
+ Count  : 1 to 4 (how many shapes in the tile)
+ "w" = short explanation shown after a correct answer
+ "t" = the full pattern (with the answer included)
+ "h" = which tile is hidden (0 = first tile, 1 = second ...)  */
+const LEVELS=[
+ {t:"Cr1 Cb1 Cr1 Cb1 Cr1 Cb1",h:5,w:"Red and blue circles take turns."},
+ {t:"Sg1 Sy1 Sg1 Sy1 Sg1 Sy1 Sg1",h:4,w:"Green and yellow squares take turns, so green comes back."},
+ {t:"Tr1 Cr1 Tr1 Cr1 Tr1 Cr1",h:5,w:"The shape swaps every tile: triangle, circle, triangle, circle."},
+ {t:"Cr1 Cb1 Cg1 Cr1 Cb1 Cg1 Cr1",h:6,w:"Colours repeat in order: red, blue, green, then red again."},
+ {t:"Sp1 Tp1 Dp1 Sp1 Tp1 Dp1 Sp1",h:5,w:"Square, triangle, diamond repeats, so a diamond follows the triangle."},
+ {t:"Tg1 Tg2 Tg3 Tg1 Tg2 Tg3",h:5,w:"The count goes 1, 2, 3 and starts again, so the last tile has 3."},
+ {t:"Cr1 Sb2 Cr1 Sb2 Cr1 Sb2",h:5,w:"A red circle with 1, then a blue square with 2, over and over."},
+ {t:"Cr1 Sb1 Cg1 Sr1 Cb1 Sg1 Cr1",h:6,w:"Shapes swap circle and square while colours cycle red, blue, green."},
+ {t:"Tr1 Tr2 Tb1 Tb2 Tr1 Tr2 Tb1 Tb2",h:7,w:"The colour changes every 2 tiles while the count flips 1, 2."},
+ {t:"Cr1 Sb1 Tg1 Cr1 Sb1 Tg1 Cr1 Sb1",h:7,w:"Circle, square, triangle repeats, so a square follows the circle."},
+ {t:"Cr1 Sb1 Tg1 Dy1 Dy1 Tg1 Sb1 Cr1",h:7,w:"It is a mirror: read backwards it is the same, so it ends like it began."},
+ {t:"Dy1 Dy2 Dy3 Dy4 Dy3 Dy2 Dy1",h:6,w:"The count climbs 1 to 4 and then walks back down to 1."},
+ {t:"Kr1 Kb2 Kg3 Kr4 Kb1 Kg2 Kr3 Kb4",h:7,w:"Colours repeat red, blue, green while counts repeat 1, 2, 3, 4."},
+ {t:"Cr1 Cr1 Sb1 Sb1 Tg1 Tg1 Cr1 Cr1",h:7,w:"Each shape appears twice in a row before the next one."},
+ {t:"Cr1 Sb1 Tg1 Kp1 Cr1 Sb1 Tg1 Kp1",h:3,w:"Four tiles repeat: circle, square, triangle, star."},
+ {t:"Cp1 Cp1 Cp2 Cp2 Cp3 Cp3 Cp4",h:6,w:"Each count appears twice, then goes up by one."},
+ {t:"Sr1 Tb2 Sr3 Tb4 Sr1 Tb2 Sr3 Tb4",h:7,w:"Shape and colour take turns while the count climbs 1 to 4."},
+ {t:"Cr1 Sb2 Tr3 Cb4 Sr1 Tb2 Cr3 Sb4",h:5,w:"Three rules run at once: shapes repeat every 3, colours every 2, counts every 4."},
+ {t:"Cr1 Sb2 Tg3 Dy4 Dy4 Tg3 Sb2 Cr1",h:6,w:"It is a mirror: the second half is the first half backwards."},
+ {t:"Cr1 Sb1 Tg2 Dr2 Cb1 Sg1 Tr2 Db2",h:5,w:"Shapes repeat every 4, colours every 3, and counts go 1, 1, 2, 2."}
+];
+const COLORS={r:"#ff6b81",b:"#4dabf7",g:"#51cf66",y:"#ffd43b",p:"#b197fc",o:"#ff922b"};
+const SHAPES="CSTDK";
+const ALL=[];for(const s of SHAPES)for(const c in COLORS)for(let n=1;n<=4;n++)ALL.push(s+c+n);
+const dist=(a,b)=>(a[0]!==b[0])+(a[1]!==b[1])+(a[2]!==b[2]);
+const SAVE_V1="patternpop_save_v1",SAVE_KEY="patternpop_save_v2";
+const TOTAL=LEVELS.length;
+
+/* ---------- drawing ---------- */
+function shapeSvg(sh,col,x,y,s){
+  const f=COLORS[col],h=s/2;
+  if(sh==="C")return `<circle cx="${x}" cy="${y}" r="${h}" fill="${f}"/>`;
+  if(sh==="S")return `<rect x="${x-h}" y="${y-h}" width="${s}" height="${s}" rx="${s*.2}" fill="${f}"/>`;
+  if(sh==="T")return `<polygon points="${x},${y-h} ${x+h},${y+h} ${x-h},${y+h}" fill="${f}" stroke="${f}" stroke-width="2" stroke-linejoin="round"/>`;
+  if(sh==="D")return `<polygon points="${x},${y-h} ${x+h},${y} ${x},${y+h} ${x-h},${y}" fill="${f}" stroke="${f}" stroke-width="2" stroke-linejoin="round"/>`;
+  let p=[];for(let i=0;i<10;i++){const r=i%2?h*.45:h,a=(-90+i*36)*Math.PI/180;p.push((x+r*Math.cos(a)).toFixed(1)+","+(y+r*Math.sin(a)).toFixed(1));}
+  return `<polygon points="${p.join(" ")}" fill="${f}" stroke="${f}" stroke-width="2" stroke-linejoin="round"/>`;
+}
+function tileSvg(code){
+  const sh=code[0],col=code[1],n=+code[2];
+  const L={1:[[30,30,38]],2:[[18,30,22],[42,30,22]],3:[[30,17,20],[18,42,20],[42,42,20]],4:[[18,18,20],[42,18,20],[18,42,20],[42,42,20]]}[n];
+  return `<svg viewBox="0 0 60 60">${L.map(a=>shapeSvg(sh,col,a[0],a[1],a[2])).join("")}</svg>`;
+}
+
+/* ---------- puzzle building (pure logic, no screen needed) ---------- */
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+function makeOpts(tiles,h,seed,diff){
+  const ans=tiles[h],rnd=mulberry(seed);
+  const shuffle=a=>{a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(rnd()*(k+1));[a[k],a[j]]=[a[j],a[k]];}return a;};
+  const used=new Set([ans]),wrong=[];
+  const add=t=>{if(wrong.length<3&&!used.has(t)){used.add(t);wrong.push(t);}};
+  const near=ALL.filter(t=>dist(t,ans)===1),pat=[...new Set(tiles)];
+  if(diff==="easy")shuffle(ALL.filter(t=>dist(t,ans)>=2)).forEach(add);          /* easy: wrong answers look clearly different */
+  else if(diff==="hard"){shuffle(pat.filter(t=>dist(t,ans)===1)).forEach(add);shuffle(near).forEach(add);}  /* hard: wrong answers differ in one thing */
+  else{shuffle(pat).slice(0,2).forEach(add);shuffle(near).forEach(add);}
+  return {tiles,ans,options:shuffle([ans,...wrong])};
+}
+const buildOptions=(i,diff)=>makeOpts(LEVELS[i].t.split(" "),LEVELS[i].h,i*977+13+DIFFS.indexOf(diff||"medium")*100003,diff||"medium");
+
+/* Does the pattern force exactly one answer? Mirrors count; otherwise every attribute
+   (shape, colour, count) needs a repeat length that predicts the hidden tile, and all valid lengths must agree. */
+function unambiguous(tiles,h){
+  const n=tiles.length;
+  if(tiles.every((t,k)=>t===tiles[n-1-k]))return true;
+  return [0,1,2].every(a=>{
+    const v=tiles.map(t=>t[a]),rest=new Set(v.filter((x,k)=>k!==h));
+    if(rest.size===1)return v[h]===[...rest][0];
+    const pr=new Set();
+    for(let p=2;p<=n-2;p++){
+      let ok=true,seen=0;
+      for(let k=0;k+p<n;k++){if(k===h||k+p===h)continue;seen++;if(v[k]!==v[k+p])ok=false;}
+      const q=h-p>=0?v[h-p]:h+p<n?v[h+p]:null;
+      if(ok&&seen>=n-p-2&&q!==null)pr.add(q);
+    }
+    return pr.size===1&&pr.has(v[h]);
+  });
+}
+/* smallest repeat length per attribute (p:0 = never changes, p:-1 = stepping rule) */
+function analyse(tiles,h){
+  const n=tiles.length;
+  if(tiles.every((t,k)=>t===tiles[n-1-k]))return {mirror:true};
+  return [0,1,2].map(a=>{
+    const v=tiles.map(t=>t[a]);
+    if(new Set(v.filter((x,k)=>k!==h)).size===1)return {p:0};
+    for(let p=2;p<=n-2;p++){
+      let ok=true,seen=0;
+      for(let k=0;k+p<n;k++){if(k===h||k+p===h)continue;seen++;if(v[k]!==v[k+p])ok=false;}
+      if(ok&&seen>=n-p-2&&(h-p>=0||h+p<n))return {p};
+    }
+    return {p:-1};
+  });
+}
+const AN=["shape","colour","count"],ANP=["shapes","colours","counts"],cap=s=>s[0].toUpperCase()+s.slice(1),lst=a=>a.length<3?a.join(" and "):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
+function hintText(tiles,h,stage){   /* explains the rule, never names the answer */
+  const r=analyse(tiles,h);
+  if(r.mirror)return stage<2?"Look at the whole row. Does it have a middle?":"The row is a mirror: it reads the same backwards. Which tile sits opposite the ?";
+  const same=[0,1,2].filter(a=>r[a].p===0),vary=[0,1,2].filter(a=>r[a].p!==0);
+  if(stage<2)return (same.length?"The "+lst(same.map(a=>AN[a]))+" never change"+(same.length>1?"":"s")+". ":"")+"Watch the "+lst(vary.map(a=>AN[a]))+".";
+  return cap(vary.map(a=>r[a].p>0?ANP[a]+" repeat every "+r[a].p+" tiles":ANP[a]+" change in steps").join(", "))+".";
+}
+function ruleText(tiles,h){
+  const r=analyse(tiles,h);
+  if(r.mirror)return "It is a mirror: read backwards it is the same.";
+  const same=[0,1,2].filter(a=>r[a].p===0);
+  return (same.length?"The "+lst(same.map(a=>AN[a]))+" never change"+(same.length>1?"":"s")+". ":"")+hintText(tiles,h,2);
+}
+/* Daily Challenge: the same date always gives the same puzzle; unsafe ones are rejected by unambiguous() */
+function dailyPuzzle(date){
+  let seed=0;for(const c of date)seed=(seed*31+c.charCodeAt(0))>>>0;
+  for(let a=0;a<80;a++){
+    const r=mulberry(seed+a*7919),pick=(arr,k)=>{const x=arr.slice(),o=[];while(o.length<k)o.push(x.splice(Math.floor(r()*x.length),1)[0]);return o;};
+    const sp=1+Math.floor(r()*4),cp=1+Math.floor(r()*3),np=1+Math.floor(r()*4);
+    if(sp+cp+np<5)continue;
+    const sh=pick([...SHAPES],sp),co=pick(Object.keys(COLORS),cp);
+    const tiles=Array.from({length:8},(_,k)=>sh[k%sp]+co[k%cp]+(k%np+1)),h=2+Math.floor(r()*6);
+    if(unambiguous(tiles,h))return {tiles,h,seed};
+  }
+  return {tiles:LEVELS[9].t.split(" "),h:LEVELS[9].h,seed};
+}
+
+/* ---------- settings & sound ---------- */
+const SET_KEY="patternpop_settings_v1";
+let cfg={music:true,sfx:true,vibrate:true,calm:false},ac=null,mG=null,sG=null;
+function saveCfg(){try{localStorage.setItem(SET_KEY,JSON.stringify(cfg));}catch(e){}}
+function loadCfg(){try{const s=JSON.parse(localStorage.getItem(SET_KEY));if(s){
+  if(typeof s.sound==="boolean"&&typeof s.music!=="boolean"&&typeof s.sfx!=="boolean")cfg.music=cfg.sfx=s.sound;   /* old single Sound setting */
+  for(const k in cfg)if(typeof s[k]==="boolean")cfg[k]=s[k];}}catch(e){}}
+/* ---------- audio engine: every sound is synthesised in code (no audio files, nothing to license) ---------- */
+const mf=m=>440*Math.pow(2,(m-69)/12);
+function voice(f,t,d,type,v,dest){
+  const o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.value=f;
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g);g.connect(dest);o.start(t);o.stop(t+d+.05);
+}
+const SFX={   /* [midi note, start offset in s, length in s] */
+  click:{w:"triangle",v:.25,n:[[84,0,.06]]},
+  hint:{w:"sine",v:.3,n:[[79,0,.1],[86,.09,.16]]},
+  ok:{w:"sine",v:.35,n:[[72,0,.14],[76,.09,.14],[79,.18,.26]]},
+  no:{w:"triangle",v:.3,n:[[57,0,.16],[52,.13,.26]]},
+  level:{w:"triangle",v:.3,n:[[72,0,.12],[76,.1,.12],[79,.2,.12],[84,.3,.4]]},
+  daily:{w:"sine",v:.3,n:[[67,0,.12],[72,.1,.12],[76,.2,.12],[79,.3,.12],[84,.42,.5]]},
+  ach:{w:"sine",v:.28,n:[[88,0,.09],[91,.08,.09],[95,.16,.09],[100,.24,.3]]},
+  win:{w:"triangle",v:.3,n:[[72,0,.14],[76,.12,.14],[79,.24,.14],[84,.36,.14],[88,.48,.14],[91,.6,.5]]}
+};
+function sfx(k,delay){
+  if((k==="ok"||k==="no")&&!delay&&cfg.vibrate&&typeof navigator!=="undefined"&&navigator.vibrate)try{navigator.vibrate(k==="ok"?30:[40,30,40]);}catch(e){}
+  if(!cfg.sfx||!sG||ac.state!=="running")return;
+  try{const d=SFX[k],t0=ac.currentTime+(delay||0);d.n.forEach(([m,o,l])=>voice(mf(m),t0+o,l,d.w,d.v,sG));}catch(e){}
+}
+/* background music: an original 8-bar loop (C - Am - F - G), 108 BPM, scheduled a little ahead of time */
+const CHORDS=[[48,[60,64,67]],[45,[57,60,64]],[41,[57,60,65]],[43,[59,62,67]]];
+const MEL=[
+ [72,0,76,0,79,76,0,72],[72,0,69,0,72,76,0,0],[69,0,72,0,77,72,0,69],[71,0,74,0,79,74,71,0],
+ [72,0,76,0,79,0,81,79],[76,0,72,0,69,72,76,0],[77,0,76,0,72,69,0,72],[74,0,71,0,67,71,74,0]];
+const STEP=60/108/2;
+let mTimer=null,mStep=0,mNext=0;
+function musicTick(){
+  while(mNext<ac.currentTime+.3){
+    const bar=Math.floor(mStep/8)%8,s=mStep%8,ch=CHORDS[bar%4];
+    if(s===0||s===4)voice(mf(ch[0]),mNext,STEP*3.6,"sine",.55,mG);
+    if(s%2===1)voice(mf(ch[1][(s>>1)%3]),mNext,STEP*1.4,"triangle",.16,mG);
+    const m=MEL[bar][s];if(m)voice(mf(m),mNext,STEP*1.7,"triangle",.4,mG);
+    mNext+=STEP;mStep++;
+  }
+}
+function startMusic(){if(!ac||!mG||mTimer||!cfg.music||ac.state!=="running")return;mNext=ac.currentTime+.1;mTimer=setInterval(musicTick,100);}
+function stopMusic(){clearInterval(mTimer);mTimer=null;}
+function applyAudio(){if(mG)mG.gain.setTargetAtTime(cfg.music?(paused?.04:.14):0,ac.currentTime,.15);}   /* quieter while paused */
+/* browsers only allow audio after a tap/click/key press, so the engine is created on the first one */
+const GESTURES=["pointerdown","touchend","click","keydown"];
+function onGesture(){
+  try{
+    if(!ac){
+      ac=new(window.AudioContext||window.webkitAudioContext)();
+      mG=ac.createGain();mG.gain.value=0;mG.connect(ac.destination);
+      sG=ac.createGain();sG.gain.value=.55;sG.connect(ac.destination);
+      const b=ac.createBufferSource();b.buffer=ac.createBuffer(1,1,22050);b.connect(ac.destination);b.start(0);   /* iOS unlock */
+    }
+    ac.resume().then(()=>{
+      if(ac.state!=="running")return;
+      GESTURES.forEach(e=>document.removeEventListener(e,onGesture,true));
+      applyAudio();startMusic();
+    }).catch(()=>{});
+  }catch(e){}
+}
+GESTURES.forEach(e=>document.addEventListener(e,onGesture,true));
+document.addEventListener("visibilitychange",()=>{
+  if(!ac)return;
+  if(document.hidden){stopMusic();if(ac.suspend)ac.suspend();}
+  else ac.resume().then(()=>{startMusic();applyAudio();}).catch(()=>{});
+});
+function renderCfg(){
+  document.body.classList.toggle("calm",cfg.calm);
+  document.querySelectorAll(".row[data-k]").forEach(r=>{const on=cfg[r.dataset.k];r.classList.toggle("on",on);r.querySelector("b").textContent=on?"ON":"OFF";});
+}
+document.addEventListener("click",e=>{
+  const r=e.target.closest&&e.target.closest(".row[data-k]");if(!r)return;
+  const k=r.dataset.k;cfg[k]=!cfg[k];saveCfg();renderCfg();
+  if(k==="music"){if(cfg.music)startMusic();else stopMusic();applyAudio();}
+  if(k==="sfx"&&cfg.sfx)sfx("click");
+  if(k==="vibrate"&&cfg.vibrate&&typeof navigator!=="undefined"&&navigator.vibrate)navigator.vibrate(40);
+});
+document.addEventListener("click",e=>{   /* button click sound (answers and hint have their own sounds) */
+  const b=e.target.closest&&e.target.closest("button");
+  if(b&&!b.disabled&&!b.classList.contains("opt")&&b.id!=="hintBtn"&&!b.hasAttribute("data-k"))sfx("click");
+});
+
+/* ---------- save / state (version 2) ---------- */
+const CHAPTERS=[["Warm-Up",0],["Counting",5],["Mirrors & Pairs",10],["Master Mix",15]];
+const DIFFS=["easy","medium","hard"];
+const THEMES=[["pastel","🌸","Pastel",0],["classic","🔷","Classic",8],["nature","🌿","Nature",18],["dark","🌙","Dark",30],["neon","⚡","Neon",45]];
+const BAK_KEY="patternpop_save_v2_bak",BAD_KEY="patternpop_save_damaged";
+const RX=/^[CSTDK][rbgypo][1-4]$/,DX=/^\d{4}-\d{2}-\d{2}$/;
+const DEF=()=>({v:2,level:0,unlocked:0,score:0,streak:0,best:0,first:0,tries:0,wrong:[],solved:false,gained:0,cnt:false,hint:0,
+  diff:"medium",finished:false,stars:Array(TOTAL).fill(0),ach:{},hints:5,theme:"pastel",mode:"",rp:null,
+  dd:{seen:"",last:"",streak:0,best:0,total:0,score:0,stars:0,cur:null},
+  stats:{played:0,answers:0,correct:0,time:0,bestStreak:0,hard:0,improved:0,hintsUsed:0}});
+let st=DEF(),cur=null,ps=st;
+const totalStars=()=>st.stars.reduce((a,b)=>a+b,0);
+const playerLevel=()=>1+Math.floor(totalStars()/6);
+function save(bak){try{const j=JSON.stringify(st);localStorage.setItem(SAVE_KEY,j);if(bak)localStorage.setItem(BAK_KEY,j);}catch(e){}}
+const num=(v,d,m)=>Number.isFinite(v)&&v>=0?Math.min(Math.floor(v),m||1e12):d;
+const cleanPlay=o=>{o=o&&typeof o==="object"?o:{};return {tries:num(o.tries,0,99),wrong:(Array.isArray(o.wrong)?o.wrong:[]).filter(x=>typeof x==="string"&&RX.test(x)).slice(0,3),
+  solved:o.solved===true,gained:num(o.gained,0,999999),cnt:o.cnt===true,hint:num(o.hint,0,2)};};
+function apply(s){   /* every field is checked; anything invalid falls back to a safe default */
+  const d=DEF();
+  d.level=num(s.level,0,TOTAL);d.score=num(s.score,0);d.streak=num(s.streak,0,9999);d.best=num(s.best,0);d.first=num(s.first,0,TOTAL);
+  Object.assign(d,cleanPlay(s));
+  d.finished=d.level>=TOTAL;d.solved=d.solved&&!d.finished;
+  d.diff=DIFFS.includes(s.diff)?s.diff:"medium";
+  if(Array.isArray(s.stars))d.stars=d.stars.map((_,i)=>num(s.stars[i],0,3));
+  else for(let i=0;i<Math.min(d.level,TOTAL);i++)d.stars[i]=1;
+  const hi=d.stars.reduce((m,x,i)=>x?i:m,0);
+  d.unlocked=Math.max(num(s.unlocked,0,TOTAL-1),Math.min(d.level,TOTAL-1),hi);
+  ACH.forEach(a=>{if(s.ach&&s.ach[a[0]])d.ach[a[0]]=1;});
+  const o=s.stats&&typeof s.stats==="object"?s.stats:{};for(const k in d.stats)d.stats[k]=num(o[k],0);
+  d.hints=s.hints===undefined?5:num(s.hints,5,9);
+  const ts=d.stars.reduce((a,b)=>a+b,0),th=THEMES.find(t=>t[0]===s.theme);d.theme=th&&ts>=th[3]?th[0]:"pastel";
+  if(s.rp&&Number.isInteger(s.rp.i)&&s.rp.i>=0&&s.rp.i<TOTAL&&s.rp.i<=d.unlocked&&s.rp.i!==d.level)d.rp=Object.assign({i:s.rp.i},cleanPlay(s.rp));
+  const q=s.dd&&typeof s.dd==="object"?s.dd:{},dv=v=>typeof v==="string"&&DX.test(v)?v:"";
+  d.dd={seen:dv(q.seen),last:dv(q.last),streak:num(q.streak,0,9999),best:num(q.best,0,9999),total:num(q.total,0),score:num(q.score,0,150),stars:num(q.stars,0,3),cur:null};
+  if(q.cur&&dv(q.cur.date))d.dd.cur=Object.assign({date:q.cur.date},cleanPlay(q.cur));
+  d.mode=["run","replay","daily"].includes(s.mode)?s.mode:"";
+  if((d.mode==="replay"&&!d.rp)||(d.mode==="daily"&&!d.dd.cur))d.mode="";
+  st=d;ps=st;
+}
+/* order tried: current save -> backup copy -> old v1 save. A damaged save is kept under BAD_KEY, never deleted. */
+function load(){
+  const raw=k=>{try{return localStorage.getItem(k);}catch(e){return null;}};
+  const get=k=>{try{const o=JSON.parse(raw(k));return o&&typeof o==="object"&&!Array.isArray(o)?o:null;}catch(e){return null;}};
+  let s=get(SAVE_KEY),src="";
+  if(!s&&raw(SAVE_KEY)!==null){try{localStorage.setItem(BAD_KEY,raw(SAVE_KEY));}catch(e){}src="damaged";s=get(BAK_KEY);}
+  if(!s)s=get(SAVE_V1);
+  if(!s)return src;
+  apply(s);
+  if(src||raw(SAVE_KEY)===null)save(true);
+  return src;
+}
+function inProgress(){return !st.finished&&(st.level>0||st.tries>0||st.solved||st.score>0);}
+
+/* ---------- achievements ---------- */
+const ACH=[
+ ["first","🎈","First Pop","Solve your first puzzle",()=>st.stats.correct>=1],
+ ["daily","📅","Daily Player","Complete a Daily Challenge",()=>st.dd.total>=1],
+ ["star3","🌟","Shining Star","Earn 3 stars on a level",()=>st.stars.includes(3)],
+ ["s5","🔥","On a Roll","5 first-try answers in a row",()=>st.stats.bestStreak>=5],
+ ["s10","⚡","Unstoppable","10 first-try answers in a row",()=>st.stats.bestStreak>=10],
+ ["l10","🏁","Halfway There","Solve level 10",()=>st.stars[9]>0],
+ ["l20","👑","Pattern Master","Solve level 20",()=>st.stars[19]>0],
+ ["t30","⭐","Star Collector","Collect 30 stars",()=>totalStars()>=30],
+ ["t60","🌈","Perfect Sky","Collect all 60 stars",()=>totalStars()>=60],
+ ["hard","💪","Hard Hero","Solve a puzzle on Hard",()=>st.stats.hard>0],
+ ["p50","🧩","Puzzle Fan","Solve 50 puzzles",()=>st.stats.correct>=50],
+ ["rep","🔁","Second Look","Improve a level's stars by replaying it",()=>st.stats.improved>0]];
+function checkAch(){
+  const got=ACH.filter(a=>!st.ach[a[0]]&&a[4]());
+  got.forEach(a=>st.ach[a[0]]=1);
+  if(got.length)toast("🏆 "+got.map(a=>a[2]).join(" · "));
+  return got.length;
+}
+let tT;function toast(t){const e=$("toast");e.textContent=t;e.classList.remove("hide");clearTimeout(tT);tT=setTimeout(()=>e.classList.add("hide"),2800);}
+
+/* ---------- screens ---------- */
+const $=id=>document.getElementById(id);
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("active",s.id===id));window.scrollTo(0,0);}
+function refreshHome(){
+  const started=inProgress()||st.finished;
+  $("startBtn").textContent=st.finished?"Play Again":(started?"Continue (Level "+(st.level+1)+")":"Start Game");
+  $("newBtn").classList.toggle("hide",!started||st.finished);
+  $("hLv").textContent="Lv "+playerLevel();$("hStars").textContent="⭐ "+totalStars()+"/"+TOTAL*3;
+  document.querySelectorAll("#diff button").forEach(b=>b.classList.toggle("on",b.dataset.d===st.diff));
+  const dn=st.dd.last===today();
+  $("dBadge").textContent=dn?"✓ Done":"New!";
+  $("dSub").textContent=dn?"✓ Done · "+starTxt(st.dd.stars)+" · "+st.dd.score+" pts":"New puzzle today"+(dailyStreak()?" · 🔥 "+dailyStreak()+" day streak":"");
+  $("dGo").textContent=dn?"✓":"Play";
+  $("homeStat").textContent=st.best?("🏆 Best score: "+st.best):"";
+}
+function openMap(){
+  st.mode="";
+  $("mapTop").textContent="⭐ "+totalStars()+"/"+TOTAL*3;
+  $("mapBody").innerHTML=CHAPTERS.map(([name,s0],ci)=>{
+    let sum=0;const nodes=[];
+    for(let i=s0;i<s0+5;i++){
+      const lock=i>st.unlocked,s=st.stars[i];sum+=s;
+      nodes.push(`<button class="node ${lock?"lock":s?"done":""}${i===st.level?" cur":""}" data-i="${i}" ${lock?"disabled":""} aria-label="Level ${i+1}, ${lock?"locked":s+" stars"}"><b>${lock?"🔒":i+1}</b><span>${"★".repeat(s)+"☆".repeat(3-s)}</span></button>`);
+    }
+    return `<h3>Chapter ${ci+1}: ${name} <small>⭐ ${sum}/15</small></h3><div class="nodes">${nodes.join("")}</div>`;
+  }).join("");
+  show("map");
+}
+function openAwards(){
+  $("awTop").textContent="🏆 "+ACH.filter(a=>st.ach[a[0]]).length+"/"+ACH.length;
+  $("awBody").innerHTML=ACH.map(a=>`<div class="arow ${st.ach[a[0]]?"":"off"}"><span>${st.ach[a[0]]?a[1]:"🔒"}</span><div>${a[2]}<small>${a[3]}</small></div></div>`).join("");
+  show("awards");
+}
+function openStats(){
+  const S=st.stats,t=S.time,acc=S.answers?Math.round(S.correct/S.answers*100)+"%":"–";
+  const tm=t>=3600?Math.floor(t/3600)+"h "+Math.floor(t%3600/60)+"m":Math.floor(t/60)+"m "+t%60+"s";
+  const rows=[["🧩 Puzzles played",S.played],["✅ Puzzles solved",S.correct],["🎯 Accuracy (right ÷ all answers)",acc],["⭐ Total stars",totalStars()+"/"+TOTAL*3],["🏆 Best score",st.best],["🔥 Best first-try streak",S.bestStreak],["📅 Daily streak",dailyStreak()],["📅 Dailies completed",st.dd.total],["📅 Longest daily streak",st.dd.best],["💡 Hints left",st.hints],["💡 Hints used",S.hintsUsed],["⏱ Play time",tm]];
+  $("stBody").innerHTML=rows.map(r=>`<div class="srow"><span>${r[0]}</span><b>${r[1]}</b></div>`).join("");
+  show("stats");
+}
+const NAMES={C:"circle",S:"square",T:"triangle",D:"diamond",K:"star",r:"red",b:"blue",g:"green",y:"yellow",p:"purple",o:"orange"};
+const tileLabel=c=>c[2]+" "+NAMES[c[1]]+" "+NAMES[c[0]]+(c[2]>1?"s":"");
+
+/* ---------- dates, themes ---------- */
+const fmtD=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const today=()=>{const t=fmtD(new Date());return t<st.dd.seen?st.dd.seen:t;};   /* a clock set backwards never reopens an old day */
+const prevDay=s=>{const d=new Date(s+"T12:00:00");d.setDate(d.getDate()-1);return fmtD(d);};
+const dailyStreak=()=>{const t=today();return st.dd.last===t||st.dd.last===prevDay(t)?st.dd.streak:0;};
+function applyTheme(){document.body.dataset.theme=st.theme;}
+function openThemes(){
+  const ts=totalStars();
+  $("thBody").innerHTML=`<p class="sub" style="margin:8px 0">You have ⭐ ${ts}. Earn stars to unlock more themes.</p>`+
+    THEMES.map(t=>`<button class="row${st.theme===t[0]?" on":""}" data-t="${t[0]}"><span>${t[1]} ${t[2]}</span><b>${st.theme===t[0]?"Using":ts<t[3]?"🔒 "+t[3]+"⭐":"Use"}</b></button>`).join("");
+  show("themes");
+}
+function confetti(el){
+  const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,cols=Object.values(COLORS);
+  for(let i=0;i<16;i++){
+    const d=document.createElement("span");d.className="conf";
+    d.style.left=cx+"px";d.style.top=cy+"px";d.style.background=cols[i%cols.length];
+    d.style.setProperty("--x",(Math.random()*240-120)+"px");d.style.setProperty("--y",(Math.random()*-200-20)+"px");
+    document.body.appendChild(d);setTimeout(()=>d.remove(),950);
+  }
+}
+
+/* ---------- game flow ---------- */
+let paused=false,setFrom="home";
+const MULT={easy:.8,medium:1,hard:1.5};
+const starTxt=n=>"★".repeat(n)+"☆".repeat(3-n);
+const freshPlay=i=>({i,tries:0,wrong:[],solved:false,gained:0,cnt:false,hint:0});
+const solveStars=()=>Math.min(ps.tries===0?3:ps.tries===1?2:1,ps.hint?2:3);
+/* keep a saved play-state consistent with the options actually on screen */
+const clampPlay=(p,opts,ans)=>{p.wrong=[...new Set(p.wrong)].filter(c=>opts.includes(c)&&c!==ans).slice(0,3);p.tries=Math.max(p.tries,p.wrong.length);p.hint=Math.min(p.hint||0,2);};
+function renderHint(){
+  const b=$("hintBtn");
+  b.textContent=ps.hint>=2?"💡 No more hints here":st.hints<1?"💡 No hints left (try Daily)":"💡 Hint "+(ps.hint+1)+"/2 · "+st.hints+" left";
+  b.disabled=ps.solved||ps.hint>=2||st.hints<1;
+  $("hintBox").innerHTML=[1,2].filter(s=>s<=ps.hint).map(s=>"💡 Hint "+s+": "+hintText(cur.tiles,cur.h,s)).join("<br>");
+  $("hintBox").classList.toggle("hide",!ps.hint);
+}
+function renderSolved(fresh){
+  document.querySelectorAll(".opt").forEach(b=>{b.disabled=true;if(b.dataset.c===cur.ans)b.classList.add("ok");});
+  const slot=$("slot");slot.className="tile pop";slot.innerHTML=tileSvg(cur.ans);
+  const sx=starTxt(solveStars()),k=cur.kind;
+  $("fb").textContent=k==="daily"?"Daily complete! "+st.dd.score+" pts "+sx+(ps.gained?" · +"+ps.gained+" 💡":""):k==="replay"?"Solved! "+sx:(ps.tries===0&&!ps.hint?"Perfect! ":"Correct! ")+"+"+ps.gained+"  "+sx;
+  $("fb").className="fb good";
+  $("why").textContent="💡 "+cur.why;$("why").classList.remove("hide");
+  $("score").textContent="⭐ "+st.score;$("prog").style.width=(k==="daily"?100:(cur.i+1)/TOTAL*100)+"%";
+  $("nextBtn").textContent=k==="daily"?"Home 🏠":k==="replay"?"Back to map":cur.i+1>=TOTAL?"Finish 🏆":"Next ▶";$("nextBtn").classList.remove("hide");
+  renderHint();
+  if(fresh){const b=document.querySelector(".opt.ok");if(b)confetti(b);}
+}
+function startPuzzle(kind,i,puz,seed,state,why){
+  ps=state;st.mode=kind;
+  cur=Object.assign({i,kind,replay:kind==="replay",at:Date.now(),why,h:puz.h},makeOpts(puz.tiles,puz.h,seed,kind==="daily"?"medium":st.diff));
+  clampPlay(ps,cur.options,cur.ans);
+  $("lvl").textContent=kind==="daily"?"📅 Daily":"Level "+(i+1)+"/"+TOTAL+(kind==="replay"?" ↻":"");
+  $("score").textContent="⭐ "+st.score;
+  $("prog").style.width=(kind==="daily"?0:i/TOTAL*100)+"%";
+  $("seq").innerHTML=cur.tiles.map((t,k)=>k===puz.h?`<div class="tile q" id="slot" aria-label="missing tile">?</div>`:`<div class="tile" aria-label="${tileLabel(t)}">${tileSvg(t)}</div>`).join("");
+  $("opts").innerHTML=cur.options.map((o,k)=>`<button class="opt" data-c="${o}" aria-label="Option ${k+1}: ${tileLabel(o)}">${tileSvg(o)}</button>`).join("");
+  $("fb").textContent="";$("fb").className="fb";
+  $("why").classList.add("hide");$("nextBtn").classList.add("hide");
+  ps.wrong.forEach(c=>{const b=document.querySelector('.opt[data-c="'+c+'"]');if(b){b.classList.add("no");b.disabled=true;}});
+  if(ps.tries>0&&!ps.solved){$("fb").textContent="Not quite, try again!";$("fb").className="fb bad";}
+  renderHint();
+  if(ps.solved)renderSolved(false);
+  show("game");
+}
+function loadLevel(i,keep){
+  if(typeof i!=="number")i=Math.min(st.level,TOTAL-1);
+  const L=LEVELS[i];let state,kind;
+  if(i===st.level){state=st;kind="run";}
+  else{if(!st.rp||st.rp.i!==i||(st.rp.solved&&!keep))st.rp=freshPlay(i);state=st.rp;kind="replay";}
+  startPuzzle(kind,i,{tiles:L.t.split(" "),h:L.h},i*977+13+DIFFS.indexOf(st.diff)*100003,state,L.w);
+}
+function openDaily(restore){
+  const d=today();st.dd.seen=d;
+  if(st.dd.last===d&&!restore){toast("✅ Done today: "+st.dd.score+" pts. New puzzle tomorrow!");save();return;}
+  if(!st.dd.cur||st.dd.cur.date!==d)st.dd.cur=Object.assign(freshPlay(0),{date:d});
+  const z=dailyPuzzle(d);
+  startPuzzle("daily",0,z,z.seed,st.dd.cur,ruleText(z.tiles,z.h));save();
+}
+function pick(btn){
+  if(paused||ps.solved||btn.disabled||Date.now()-cur.at<350)return;
+  const code=btn.dataset.c,S=st.stats,k=cur.kind;
+  if(k==="daily"&&ps.date!==today()){toast("🌅 A new day started! Open the Daily Challenge again.");goHome();return;}   /* midnight passed mid-puzzle */
+  if(!ps.cnt){ps.cnt=true;S.played++;}
+  S.answers++;
+  if(code===cur.ans){
+    S.correct++;
+    if(k!=="daily"){const sx=solveStars(),old=st.stars[cur.i];if(sx>old){st.stars[cur.i]=sx;if(old>0)S.improved++;}}
+    if(k==="run"){
+      const first=ps.tries===0&&!ps.hint;
+      ps.gained=Math.round((first?100+Math.min(st.streak,5)*10:50)*MULT[st.diff]);
+      st.score+=ps.gained;
+      if(first){st.streak++;st.first++;S.bestStreak=Math.max(S.bestStreak,st.streak);}else st.streak=0;
+      if(st.score>st.best)st.best=st.score;
+    }else if(k==="daily"&&st.dd.last!==ps.date){   /* reward only once per date */
+      const d=st.dd;d.streak=d.last===prevDay(ps.date)?d.streak+1:1;d.best=Math.max(d.best,d.streak);d.last=ps.date;d.total++;
+      st.hints=Math.min(9,st.hints+2);ps.gained=2;d.score=[0,50,100,150][solveStars()];d.stars=solveStars();   /* daily score: 150 / 100 / 50 by stars */
+    }
+    if(st.diff==="hard"&&k!=="daily")S.hard++;
+    ps.solved=true;const na=checkAch();save(true);
+    sfx("ok");sfx(k==="daily"?"daily":"level",.45);if(na)sfx("ach",1.3);   /* answer sound, then level/daily jingle, then achievement sparkle */
+    renderSolved(true);
+  }else{
+    ps.tries++;if(k==="run")st.streak=0;if(!ps.wrong.includes(code))ps.wrong.push(code);save();sfx("no");
+    btn.classList.add("no");btn.disabled=true;
+    $("fb").textContent="Not quite, try again!";$("fb").className="fb bad";
+  }
+}
+let lastHint=0;
+function useHint(){
+  if(paused||ps.solved||ps.hint>=2||st.hints<1||Date.now()-lastHint<600)return;lastHint=Date.now();
+  st.hints--;ps.hint++;st.stats.hintsUsed++;save();renderHint();sfx("hint");
+}
+function next(){
+  if(!ps.solved)return;
+  if(cur.kind==="replay"){st.rp=null;openMap();save();return;}
+  if(cur.kind==="daily"){goHome();return;}
+  st.level++;st.unlocked=Math.max(st.unlocked,Math.min(st.level,TOTAL-1));
+  st.tries=0;st.wrong=[];st.solved=false;st.gained=0;st.cnt=false;st.hint=0;
+  if(st.level>=TOTAL){st.finished=true;st.mode="";save(true);showResult();}else{save(true);loadLevel();}
+}
+function showResult(){
+  const stars=st.first>=17?3:st.first>=12?2:1;
+  $("stars").textContent="⭐".repeat(stars)+"☆".repeat(3-stars);
+  $("finalScore").textContent=st.score+" pts";
+  $("finalMsg").textContent="You got "+st.first+" of "+TOTAL+" on the first try. Best score: "+st.best;
+  show("result");sfx("win");
+}
+function pause(t){if(paused)return;paused=true;save();$("pauseT").textContent=t||"Paused";$("pauseOv").classList.remove("hide");applyAudio();}
+function resume(){paused=false;$("pauseOv").classList.add("hide");applyAudio();}
+function newGame(){   /* restarts the run; stars, unlocks, achievements, stats, hints, themes and daily progress are kept */
+  const o=st;st=DEF();Object.assign(st,{best:o.best,unlocked:o.unlocked,stars:o.stars,ach:o.ach,stats:o.stats,diff:o.diff,hints:o.hints,theme:o.theme,dd:o.dd});
+  ps=st;save(true);resume();loadLevel();
+}
+function eraseAll(){try{localStorage.removeItem(SAVE_KEY);localStorage.removeItem(SAVE_V1);localStorage.removeItem(BAK_KEY);}catch(e){}st=DEF();ps=st;applyTheme();save();goHome();}
+function ask(t,m,yes,cb){
+  $("mT").textContent=t;$("mM").textContent=m;$("mYes").textContent=yes;
+  $("mYes").onclick=()=>{$("modal").classList.add("hide");cb();};
+  $("modal").classList.remove("hide");
+}
+function goHome(){resume();st.mode="";save();refreshHome();show("home");}
+
+/* ---------- buttons ---------- */
+$("startBtn").onclick=()=>{if(st.finished)newGame();else loadLevel();};
+$("newBtn").onclick=()=>ask("Start over?","Your current run (level, score, streak) restarts. Stars, unlocked levels and achievements are kept.","Yes, start over",newGame);
+$("diff").onclick=e=>{const b=e.target.closest("button");if(!b||b.dataset.d===st.diff)return;
+  st.diff=b.dataset.d;st.wrong=[];if(st.rp)st.rp.wrong=[];save();refreshHome();};   /* options change, so saved wrong picks are dropped; mistakes still count */
+$("goMap").onclick=openMap;$("goAch").onclick=openAwards;$("goStats").onclick=openStats;
+$("mapBody").onclick=e=>{const b=e.target.closest(".node");if(b&&!b.disabled)loadLevel(+b.dataset.i);};
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest(".back"))goHome();});
+$("setBtn").onclick=()=>{setFrom="home";renderCfg();show("settings");};
+$("pauseBtn").onclick=()=>pause();
+$("resumeBtn").onclick=resume;
+$("pMap").onclick=()=>{resume();openMap();};
+$("pSet").onclick=()=>{setFrom="game";$("pauseOv").classList.add("hide");renderCfg();show("settings");};
+$("setBack").onclick=()=>{show(setFrom);if(setFrom==="game")$("pauseOv").classList.remove("hide");};
+$("pRestart").onclick=()=>ask("Restart the run?","You go back to Level 1 and lose your current score. Stars and unlocked levels are kept.","Yes, restart",newGame);
+$("resetAll").onclick=()=>ask("Erase everything?","This deletes ALL progress, stars, achievements, stats and your best score.","Yes, erase all",eraseAll);
+$("pHome").onclick=goHome;
+$("homeBtn").onclick=goHome;
+$("homeBtn2").onclick=goHome;
+$("againBtn").onclick=newGame;
+$("nextBtn").onclick=next;
+$("mNo").onclick=()=>$("modal").classList.add("hide");
+$("opts").onclick=e=>{const b=e.target.closest(".opt");if(b)pick(b);};
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden){save();if($("game").classList.contains("active")&&!paused)pause();}
+  else if($("home").classList.contains("active"))refreshHome();
+});
+document.addEventListener("keydown",e=>{
+  if(!$("modal").classList.contains("hide")){if(e.key==="Escape")$("modal").classList.add("hide");return;}
+  if(!$("game").classList.contains("active"))return;
+  if(e.key==="Escape"||e.key==="p"||e.key==="P"){paused?resume():pause();return;}
+  if((e.key==="h"||e.key==="H")&&!paused){$("hintBtn").click();return;}
+  const n=+e.key;if(!paused&&n>=1&&n<=4){const b=document.querySelectorAll(".opt")[n-1];if(b)pick(b);}
+});
+
+$("hintBtn").onclick=useHint;
+$("goDaily").onclick=()=>openDaily();$("dailyCard").onclick=()=>openDaily();$("goThemes").onclick=openThemes;
+$("thBody").onclick=e=>{
+  const b=e.target.closest("[data-t]");if(!b)return;
+  const t=THEMES.find(x=>x[0]===b.dataset.t),need=t[3]-totalStars();
+  if(need>0){toast("Needs "+t[3]+" ⭐ ("+need+" more)");return;}
+  st.theme=t[0];applyTheme();save();openThemes();
+};
+let dip=null,tk=0;
+function init(){
+  $("hero").innerHTML=["Cr1","Sb1","Tg1","Dy1"].map(tileSvg).join("");
+  $("deco").innerHTML=["Kp1","Cb1","Sy1","Tr1","Dg1","Co1"].map((c,i)=>tileSvg(c).replace("<svg ",`<svg style="left:${[6,80,12,84,40,62][i]}%;top:${[8,12,70,66,90,3][i]}%;animation-delay:${i*.5}s" `)).join("");
+  loadCfg();renderCfg();const r=load();applyTheme();refreshHome();
+  if(r==="damaged")toast("⚠️ Save data was damaged. A copy was kept and the game recovered what it could.");
+  if(st.mode==="daily"&&st.dd.cur&&st.dd.cur.date===today()){openDaily(true);pause("Welcome back!");}
+  else if(st.mode==="replay"&&st.rp){loadLevel(st.rp.i,true);pause("Welcome back!");}
+  else if(inProgress()){loadLevel();pause("Welcome back!");}
+  if(typeof navigator!=="undefined"){
+    setInterval(()=>{   /* play-time counter: only while a puzzle is on screen */
+      if(!paused&&!document.hidden&&$("game").classList.contains("active")){st.stats.time++;if(st.stats.time%15===0)save();}
+      else if(!document.hidden&&++tk%30===0&&$("home").classList.contains("active"))refreshHome();
+    },1000);
+    window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();dip=e;$("instBtn").classList.remove("hide");});
+    $("instBtn").onclick=()=>{if(dip){dip.prompt();dip=null;$("instBtn").classList.add("hide");}};
+    if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){
+      navigator.serviceWorker.register("service-worker.js").catch(()=>{});
+      navigator.serviceWorker.ready.then(()=>{$("offStat").textContent="✅ Offline ready: the game works without internet.";});
+    }
+  }
+}
+if(typeof document!=="undefined")init();
+</script>
+</body>
+</html>
